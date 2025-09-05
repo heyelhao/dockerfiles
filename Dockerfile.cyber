@@ -1,0 +1,35 @@
+# 使用适用于arm64架构的Debian 12基础镜像
+FROM arm64v8/debian:bookworm
+
+# 设置环境变量
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHON_VERSION=3.11
+
+# 更新包列表并安装基础软件包
+RUN apt update -y && \
+    apt install -y ca-certificates \
+    wget \
+    vim \
+    sudo \
+    systemd \
+    python3.11 \
+    pip && \
+    ln -sf /usr/bin/python3.11 /usr/bin/python && \
+    ln -sf /usr/bin/python3.11 /usr/bin/python3 && \
+    ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && echo "Asia/Shanghai" > /etc/timezone && \
+    apt clean && \
+    rm -rf /var/lib/apt/lists/* & \
+    mkdir /map /app
+
+# 复制入口点脚本
+COPY entrypoints/cyber_runtime_envs.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/cyber_runtime_envs.sh
+
+# 设置入口点
+ENTRYPOINT ["/usr/local/bin/cyber_runtime_envs.sh"]
+
+# 设置工作目录
+WORKDIR /app
+
+# 设置默认命令（如果需要）
+CMD ["/bin/bash"]
