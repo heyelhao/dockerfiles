@@ -1,0 +1,58 @@
+# 使用适用于arm64架构的Debian 12基础镜像
+FROM arm64v8/debian:bookworm as builder
+
+# 安装python编译所需依赖
+RUN apt update -y && \
+    apt install -y build-essential \
+    zlib1g-dev \
+    libncurses5-dev \
+    libgdbm-dev \
+    libnss3-dev \
+    libssl-dev \
+    libsqlite3-dev \
+    libreadline-dev \
+    libffi-dev \
+    libbz2-dev \
+    liblzma-dev \
+    curl && \
+    apt clean && \
+    rm -rf /var/lib/apt/lists/*
+
+WORKDIR /tmp
+RUN curl -O https://www.python.org/ftp/python/3.8.10/Python-3.8.10.tar.xz && \
+    tar -xf Python-3.8.10.tar.xz
+
+WORKDIR /tmp/Python-3.8.10
+RUN ./configure --enable-optimizations --prefix=/opt/python3.8
+RUN make -j5
+RUN make install
+
+FROM arm64v8/debian:bookworm
+
+# 设置环境变量
+ENV DEBIAN_FRONTEND=noninteractive \
+    PYTHON_VERSION=3.8.10
+
+# 更新包列表并安装基础软件包
+RUN apt update -y && \
+    apt install -y ca-certificates \
+    wget \
+    vim \
+    sudo \
+    systemd \
+    libreadline8 \
+    libsqlite3-0 \
+    zlib1g && \
+    ln -sf /opt/python3.8/bin/pip3 /usr/local/bin/pip3 && \
+    ln -sf /opt/python3.8/bin/python3 /usr/bin/python3 && \
+    ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && echo "Asia/Shanghai" > /etc/timezone && \
+    apt clean && \
+    rm -rf /var/lib/apt/lists/*
+
+# 从构建阶段复制已编译的 Python
+COPY --from=builder /opt/python3.8 /opt/python3.8
+# 设置工作目录
+WORKDIR /apollo_workspace
+
+# 设置默认命令（如果需要）
+CMD ["/bin/bash"]
