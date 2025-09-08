@@ -23,8 +23,8 @@ RUN curl -O https://www.python.org/ftp/python/3.8.10/Python-3.8.10.tar.xz && \
     tar -xf Python-3.8.10.tar.xz
 
 WORKDIR /tmp/Python-3.8.10
-RUN ./configure --enable-optimizations --prefix=/opt/python3.8
-RUN make -j5
+RUN ./configure --enable-optimizations --enable-shared --prefix=/opt/python3.8
+RUN make -j4
 RUN make install
 
 COPY buildtools/requirements.txt /tmp/requirements.txt
@@ -45,15 +45,18 @@ RUN apt update -y && \
     systemd \
     libreadline8 \
     libsqlite3-0 \
-    zlib1g && \
-    ln -sf /opt/python3.8/bin/pip3 /usr/local/bin/pip3 && \
-    ln -sf /opt/python3.8/bin/python3 /usr/bin/python3 && \
+    zlib1g \
+    binutils && \
+    # ln -sf /opt/python3.8/bin/pip3 /usr/local/bin/pip3 && \
+    # ln -sf /opt/python3.8/bin/python3 /usr/bin/python3 && \
     ln -snf /usr/share/zoneinfo/Asia/Shanghai /etc/localtime && echo "Asia/Shanghai" > /etc/timezone && \
     apt clean && \
     rm -rf /var/lib/apt/lists/*
 
 # 从构建阶段复制已编译的 Python
 COPY --from=builder /opt/python3.8 /opt/python3.8
+# 将 /opt/python3.8/bin 添加到 PATH 环境变量
+ENV PATH="/opt/python3.8/bin:${PATH}"
 # 从构建阶段复制已安装的 Python 包
 # Python 包通常安装在 /opt/python3.8/lib/python3.8/site-packages/
 COPY --from=builder /opt/python3.8/lib/python3.8/site-packages/ /opt/python3.8/lib/python3.8/site-packages/
