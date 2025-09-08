@@ -27,6 +27,9 @@ RUN ./configure --enable-optimizations --prefix=/opt/python3.8
 RUN make -j5
 RUN make install
 
+COPY buildtools/requirements.txt /tmp/requirements.txt
+RUN /opt/python3.8/bin/pip3 install --no-cache-dir -r /tmp/requirements.txt
+
 FROM arm64v8/debian:bookworm
 
 # 设置环境变量
@@ -51,6 +54,9 @@ RUN apt update -y && \
 
 # 从构建阶段复制已编译的 Python
 COPY --from=builder /opt/python3.8 /opt/python3.8
+# 从构建阶段复制已安装的 Python 包
+# Python 包通常安装在 /opt/python3.8/lib/python3.8/site-packages/
+COPY --from=builder /opt/python3.8/lib/python3.8/site-packages/ /opt/python3.8/lib/python3.8/site-packages/
 # 设置工作目录
 WORKDIR /apollo_workspace
 

@@ -1,0 +1,11 @@
+# 这是本项目核心依赖列表
+# 使用 `pip install -r requirements.txt` 进行安装
+
+# pyinstaller
+pyinstaller
+# jinja2
+jinja2==3.1.4
+# setuptools
+setuptools==75.3.0
+# requests
+requests==2.32.3
